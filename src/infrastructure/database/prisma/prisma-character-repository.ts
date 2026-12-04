@@ -1,3 +1,4 @@
+import { ExternalCharacterDetails } from '../../../domain/gateways/ICharacterExternalGateway';
 import { Prisma, Character as PrismaCharacterModel } from '@prisma/client';
 import {
   Character,
@@ -12,27 +13,27 @@ import { prisma } from './client';
 
 export class PrismaCharacterRepository implements ICharacterRepository {
   async findAll(): Promise<Character[]> {
-    const rows = await prisma.character.findMany();
+    const rows = await prisma.character.findMany({ orderBy: { id: 'asc' } });
     return rows.map((row) => this.mapToDomain(row));
   }
 
   async findByClasse(classe: CharacterClass): Promise<Character[]> {
     const rows = await prisma.character.findMany({
-      where: { classes: { has: classe as any } },
+      where: { classes: { has: classe } },
     });
     return rows.map((row) => this.mapToDomain(row));
   }
 
   async findByAlianca(alianca: CharacterAlliance): Promise<Character[]> {
     const rows = await prisma.character.findMany({
-      where: { aliancas: { has: alianca as any } },
+      where: { aliancas: { has: alianca } },
     });
     return rows.map((row) => this.mapToDomain(row));
   }
 
   async findByRaca(raca: CharacterRace): Promise<Character[]> {
     const rows = await prisma.character.findMany({
-      where: { raca: raca as any },
+      where: { raca: raca },
     });
     return rows.map((row) => this.mapToDomain(row));
   }
@@ -48,10 +49,11 @@ export class PrismaCharacterRepository implements ICharacterRepository {
         data: {
           id: character.id,
           nome: character.nome,
-          raca: character.raca as any,
-          classes: character.classes as any,
-          aliancas: character.aliancas as any,
+          raca: character.raca,
+          classes: character.classes,
+          aliancas: character.aliancas,
           planetaNatal: character.planetaNatal,
+          ...(character.externalData ? { externalData: { ...character.externalData } } : {}),
         },
       });
     } catch (error) {
@@ -70,10 +72,11 @@ export class PrismaCharacterRepository implements ICharacterRepository {
         where: { id: character.id },
         data: {
           nome: character.nome,
-          raca: character.raca as any,
-          classes: character.classes as any,
-          aliancas: character.aliancas as any,
+          raca: character.raca,
+          classes: character.classes,
+          aliancas: character.aliancas,
           planetaNatal: character.planetaNatal,
+          ...(character.externalData ? { externalData: { ...character.externalData } } : {}),
         },
       });
     } catch (error) {
@@ -103,6 +106,9 @@ export class PrismaCharacterRepository implements ICharacterRepository {
       classes: row.classes as unknown as CharacterClass[],
       aliancas: row.aliancas as unknown as CharacterAlliance[],
       planetaNatal: row.planetaNatal,
+      externalData: row.externalData
+        ? (row.externalData as unknown as ExternalCharacterDetails)
+        : undefined,
     });
   }
 }

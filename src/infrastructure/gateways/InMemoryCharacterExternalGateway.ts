@@ -7,6 +7,9 @@ export class InMemoryCharacterExternalGateway implements ICharacterExternalGatew
   private readonly characters: ExternalCharacterDetails[] = [
     {
       name: 'Luke Skywalker',
+      externalId: '1',
+      homeworld: 'Tatooine',
+      species: 'Human',
       heightCm: 172,
       massKg: 77,
       hairColor: 'blond',
@@ -17,6 +20,9 @@ export class InMemoryCharacterExternalGateway implements ICharacterExternalGatew
     },
     {
       name: 'Leia Organa',
+      externalId: '5',
+      homeworld: 'Alderaan',
+      species: 'Human',
       heightCm: 150,
       massKg: 49,
       hairColor: 'brown',
@@ -27,6 +33,9 @@ export class InMemoryCharacterExternalGateway implements ICharacterExternalGatew
     },
     {
       name: 'Darth Vader',
+      externalId: '4',
+      homeworld: 'Tatooine',
+      species: 'Human',
       heightCm: 202,
       massKg: 136,
       hairColor: 'none',
@@ -36,6 +45,10 @@ export class InMemoryCharacterExternalGateway implements ICharacterExternalGatew
       filmsCount: 4,
     },
   ];
+
+  async findById(id: string): Promise<ExternalCharacterDetails | null> {
+    return this.characters.find((c) => c.externalId === id) ?? null;
+  }
 
   async findByName(name: string): Promise<ExternalCharacterDetails | null> {
     const normalized = name.trim().toLowerCase();

@@ -8,6 +8,7 @@ datasource db {
 }
 
 enum CharacterClass {
+  DESCONHECIDO
   JEDI
   MESTRE_JEDI
   SITH
@@ -27,6 +28,7 @@ enum CharacterClass {
 }
 
 enum CharacterRace {
+  DESCONHECIDA
   HUMANO
   TWILEK
   TOGRUTA
@@ -39,6 +41,7 @@ enum CharacterRace {
 }
 
 enum CharacterAlliance {
+  DESCONHECIDA
   REPUBLICA
   SEPARATISTA
   IMPERIO
@@ -50,6 +53,11 @@ enum CharacterAlliance {
   CAVALEIROS_DE_REN
 }
 
+enum HunterRole {
+  USER
+  ADMIN
+}
+
 model Character {
   id           String              @id
   nome         String
@@ -58,5 +66,56 @@ model Character {
   aliancas     CharacterAlliance[]
   planetaNatal String              @map("planeta_natal")
 
+  externalData Json? @map("external_data")
+  capture Capture?
+
   @@map("characters")
+}
+
+model BountyHunter {
+  id        String     @id
+  nome      String
+  idade     Int
+  email     String     @unique
+  senhaHash String     @map("senha_hash")
+  role      HunterRole @default(USER)
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+
+  refreshToken RefreshToken?
+  captures      Capture[]
+
+  @@map("bounty_hunters")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  hunterId  String   @unique @map("hunter_id")
+  expiresIn DateTime @map("expires_in")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  hunter BountyHunter @relation(fields: [hunterId], references: [id], onDelete: Cascade)
+
+  @@map("refresh_tokens")
+}
+
+model Capture {
+  id          String   @id @default(uuid())
+  hunterId    String   @map("hunter_id")
+  characterId String   @unique @map("character_id")
+  capturedAt  DateTime @default(now()) @map("captured_at")
+
+  hunter    BountyHunter @relation(fields: [hunterId], references: [id], onDelete: Cascade)
+  character Character    @relation(fields: [characterId], references: [id], onDelete: Restrict)
+
+  @@unique([hunterId, characterId])
+  @@index([hunterId])
+  @@map("captures")
+}
+model RevokedToken {
+  digest String @id
+  expiresAt DateTime @map("expires_at")
+  @@index([expiresAt])
+  @@map("revoked_tokens")
 }

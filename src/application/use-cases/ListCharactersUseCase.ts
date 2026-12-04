@@ -1,5 +1,10 @@
 import { ICharacterRepository } from '../../domain/repositories/ICharacterRepository';
-import { Character, CharacterClass, CharacterRace, CharacterAlliance } from '../../domain/entities/Character';
+import {
+  Character,
+  CharacterClass,
+  CharacterRace,
+  CharacterAlliance,
+} from '../../domain/entities/Character';
 
 interface ListCharactersFilters {
   classe?: string;
@@ -29,8 +34,7 @@ export class ListCharactersUseCase {
       const matchClasse =
         !filters.classe || character.classes.includes(filters.classe as CharacterClass);
 
-      const matchRaca =
-        !filters.raca || character.raca === (filters.raca as CharacterRace);
+      const matchRaca = !filters.raca || character.raca === (filters.raca as CharacterRace);
 
       const matchAlianca =
         !filters.alianca || character.aliancas.includes(filters.alianca as CharacterAlliance);

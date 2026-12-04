@@ -1,57 +1,43 @@
-# ==========================================
-# Estágio 1: Build (Compilação do TypeScript)
-# ==========================================
-FROM node:26-alpine AS builder
-
+FROM node:22-bookworm-slim AS builder
 WORKDIR /usr/src/app
-
-# Copia os arquivos de dependências
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 COPY package*.json ./
-
-# Instala todas as dependências (incluindo devDependencies para compilar)
-RUN npm ci
-
-# Copia o código-fonte e configurações
+COPY prisma ./prisma
+COPY prisma.config.ts ./
+ENV DATABASE_URL=postgresql://build:build@localhost:5432/build
+RUN npm ci && npx prisma generate
 COPY . .
-
-# Valor fictício, usado apenas para o Prisma Client ser gerado durante o build.
-# O valor real (do .env) é usado em runtime, via docker-compose.yml.
-ARG DATABASE_URL="postgresql://user:password@localhost:5432/db?schema=public"
-ENV DATABASE_URL=${DATABASE_URL}
-
-# Gera o Prisma Client a partir do schema.prisma
-RUN npx prisma generate
-
-# Gera os arquivos compilados em JavaScript na pasta /dist
 RUN npm run build
 
-# Copia o swagger-output.json para a pasta /dist
-COPY src/main/config/swagger-output.json ./dist/main/config/swagger-output.json
-
-# ==========================================
-# Estágio 2: Runner (Ambiente de Execução)
-# ==========================================
-FROM node:26-alpine AS runner
-
+FROM node:22-bookworm-slim AS dependencies
 WORKDIR /usr/src/app
-
-ENV NODE_ENV=production
-
-# Copia apenas os arquivos de manifesto de pacotes
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 COPY package*.json ./
+COPY prisma ./prisma
+COPY prisma.config.ts ./
+ENV DATABASE_URL=postgresql://build:build@localhost:5432/build
+RUN npm ci --omit=dev && npx prisma generate && npm cache clean --force
 
-# Instala APENAS as dependências de produção para reduzir o tamanho da imagem
-RUN npm ci --only=production
-
-# Copia o Prisma Client gerado no estágio de build
-COPY --from=builder /usr/src/app/node_modules/.prisma ./node_modules/.prisma
-COPY --from=builder /usr/src/app/node_modules/@prisma/client ./node_modules/@prisma/client
-
-# Copia a pasta /dist gerada no estágio de build
-COPY --from=builder /usr/src/app/dist ./dist
-
-# Expõe a porta onde o Express escuta
+FROM node:22-bookworm-slim AS development
+WORKDIR /usr/src/app
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+ENV NODE_ENV=development
+COPY --from=builder --chown=node:node /usr/src/app/node_modules ./node_modules
+COPY --from=builder --chown=node:node /usr/src/app/dist ./dist
+COPY --chown=node:node prisma ./prisma
+COPY --chown=node:node prisma.config.ts package.json ./
+USER node
 EXPOSE 3333
+CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && exec node dist/main/server.js"]
 
-# Comando para subir o servidor em produção
-CMD ["node", "dist/main/server.js"]
+FROM node:22-bookworm-slim AS runner
+WORKDIR /usr/src/app
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+ENV NODE_ENV=production
+COPY --from=dependencies --chown=node:node /usr/src/app/node_modules ./node_modules
+COPY --from=builder --chown=node:node /usr/src/app/dist ./dist
+COPY --chown=node:node prisma ./prisma
+COPY --chown=node:node prisma.config.ts package.json ./
+USER node
+EXPOSE 3333
+CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && exec node dist/main/server.js"]
