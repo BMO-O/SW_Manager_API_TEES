@@ -1,5 +1,8 @@
 export interface ExternalCharacterDetails {
   name: string;
+  externalId?: string;
+  homeworld?: string;
+  species?: string;
   heightCm: number | null;
   massKg: number | null;
   hairColor: string | null;
@@ -10,5 +13,6 @@ export interface ExternalCharacterDetails {
 }
 
 export interface ICharacterExternalGateway {
+  findById(id: string): Promise<ExternalCharacterDetails | null>;
   findByName(name: string): Promise<ExternalCharacterDetails | null>;
 }

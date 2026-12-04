@@ -1,0 +1,8 @@
+services:
+  api:
+    build:
+      target: runner
+    environment:
+      NODE_ENV: production
+    # Secure refresh cookies require HTTPS. Use the development compose for local HTTP tests.
+    stop_grace_period: 15s

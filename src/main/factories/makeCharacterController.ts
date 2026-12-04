@@ -10,13 +10,13 @@ import { SearchExternalCharacterUseCase } from '../../application/use-cases/Sear
 import { SwapiAxiosGateway } from '../../infrastructure/gateways/SwapiAxiosGateway';
 import { InMemoryCharacterExternalGateway } from '../../infrastructure/gateways/InMemoryCharacterExternalGateway';
 import { CharacterController } from '../../infrastructure/http/controllers/CharacterController';
+import { env } from '../config/env';
 
 const characterRepository = new PrismaCharacterRepository();
 
-const characterExternalGateway =
-  process.env.USE_EXTERNAL_API === 'false'
-    ? new InMemoryCharacterExternalGateway()
-    : new SwapiAxiosGateway();
+const characterExternalGateway = env.USE_EXTERNAL_API
+  ? new SwapiAxiosGateway()
+  : new InMemoryCharacterExternalGateway();
 
 export function makeCharacterController(): CharacterController {
   const createCharacterUseCase = new CreateCharacterUseCase(characterRepository);
@@ -26,7 +26,9 @@ export function makeCharacterController(): CharacterController {
   const deleteCharacterUseCase = new DeleteCharacterUseCase(characterRepository);
   const getCharacterStatsUseCase = new GetCharacterStatsUseCase(characterRepository);
   const evolveCharacterClassUseCase = new EvolveCharacterClassUseCase(characterRepository);
-  const searchExternalCharacterUseCase = new SearchExternalCharacterUseCase(characterExternalGateway);
+  const searchExternalCharacterUseCase = new SearchExternalCharacterUseCase(
+    characterExternalGateway,
+  );
 
   return new CharacterController(
     createCharacterUseCase,

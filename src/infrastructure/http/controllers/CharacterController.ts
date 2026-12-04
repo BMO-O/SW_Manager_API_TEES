@@ -23,9 +23,9 @@ export class CharacterController {
     private searchExternalCharacterUseCase: SearchExternalCharacterUseCase,
   ) {}
 
-  list = async (req: Request, res: Response, next: NextFunction) => {
+  list = async (_req: Request, res: Response, next: NextFunction) => {
     try {
-      const { classe, raca, alianca, nome, page, limit } = req.query as unknown as {
+      const { classe, raca, alianca, nome, page, limit } = res.locals.validatedQuery as {
         classe?: string;
         raca?: string;
         alianca?: string;
@@ -49,9 +49,9 @@ export class CharacterController {
     }
   };
 
-  getById = async (req: Request<{ id: string }>, res: Response, next: NextFunction) => {
+  getById = async (_req: Request<{ id: string }>, res: Response, next: NextFunction) => {
     try {
-      const { id } = req.params;
+      const { id } = res.locals.validatedParams as { id: string };
       const character = await this.getCharacterByIdUseCase.execute(id);
       return res.status(200).json(character);
     } catch (error) {
@@ -90,7 +90,7 @@ export class CharacterController {
     next: NextFunction,
   ) => {
     try {
-      const { id } = req.params;
+      const { id } = res.locals.validatedParams as { id: string };
       const character = await this.updateCharacterUseCase.execute(id, req.body);
       return res.status(200).json({
         message: 'Personagem atualizado com sucesso!',
@@ -107,7 +107,7 @@ export class CharacterController {
     next: NextFunction,
   ) => {
     try {
-      const { id } = req.params;
+      const { id } = res.locals.validatedParams as { id: string };
       const { fromClass, toClass } = req.body;
       const character = await this.evolveCharacterClassUseCase.execute({ id, fromClass, toClass });
       return res.status(200).json({
@@ -119,7 +119,12 @@ export class CharacterController {
     }
   };
 
-  searchExternal = async (req: Request, res: Response, next: NextFunction) => {
+  searchExternalById = async (_req: Request, res: Response) => {
+    const { id } = res.locals.validatedParams as { id: string };
+    return res.json(await this.searchExternalCharacterUseCase.executeById(id));
+  };
+
+  searchExternal = async (_req: Request, res: Response, next: NextFunction) => {
     try {
       const { nome } = res.locals.validatedQuery as { nome: string };
       const result = await this.searchExternalCharacterUseCase.execute(nome);
@@ -129,10 +134,10 @@ export class CharacterController {
       next(error);
     }
   };
-  
-  delete = async (req: Request<{ id: string }>, res: Response, next: NextFunction) => {
+
+  delete = async (_req: Request<{ id: string }>, res: Response, next: NextFunction) => {
     try {
-      const { id } = req.params;
+      const { id } = res.locals.validatedParams as { id: string };
       await this.deleteCharacterUseCase.execute(id);
       return res.status(204).send();
     } catch (error) {

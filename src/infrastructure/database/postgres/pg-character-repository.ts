@@ -9,29 +9,29 @@ import { ICharacterRepository } from '../../../domain/repositories/ICharacterRep
 import { postgresPool } from './connection';
 
 export class PgCharacterRepository implements ICharacterRepository {
-    async create(character: Character): Promise<void> {
-      const query = `
+  async create(character: Character): Promise<void> {
+    const query = `
         INSERT INTO characters (id, nome, raca, classes, aliancas, planeta_natal)
         VALUES ($1, $2, $3, $4, $5, $6)
       `;
-      try {
-    await postgresPool.query(query, [
-      character.id,
-      character.nome,
-      character.raca,
-      character.classes,
-      character.aliancas,
-      character.planetaNatal,
-    ]);
-  }catch (error: any) {
-    if (error.code === '23505') {
-      throw new ResourceAlreadyExistsError(
-        `Já existe um personagem cadastrado com o ID "${character.id}".`,
-      );
+    try {
+      await postgresPool.query(query, [
+        character.id,
+        character.nome,
+        character.raca,
+        character.classes,
+        character.aliancas,
+        character.planetaNatal,
+      ]);
+    } catch (error: unknown) {
+      if (error && typeof error === 'object' && 'code' in error && error.code === '23505') {
+        throw new ResourceAlreadyExistsError(
+          `Já existe um personagem cadastrado com o ID "${character.id}".`,
+        );
+      }
+      throw error;
     }
-    throw error;
   }
-}
 
   async findById(id: string): Promise<Character | null> {
     const query = `SELECT * FROM characters WHERE id = $1`;

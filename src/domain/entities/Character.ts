@@ -1,6 +1,8 @@
+import { ExternalCharacterDetails } from '../gateways/ICharacterExternalGateway';
 import { AppError } from '../errors/AppError';
 
 export enum CharacterClass {
+  DESCONHECIDO = 'DESCONHECIDO',
   JEDI = 'JEDI',
   MESTRE_JEDI = 'MESTRE_JEDI',
   SITH = 'SITH',
@@ -20,6 +22,7 @@ export enum CharacterClass {
 }
 
 export enum CharacterRace {
+  DESCONHECIDA = 'DESCONHECIDA',
   HUMANO = 'HUMANO',
   TWILEK = 'TWILEK',
   TOGRUTA = 'TOGRUTA',
@@ -32,6 +35,7 @@ export enum CharacterRace {
 }
 
 export enum CharacterAlliance {
+  DESCONHECIDA = 'DESCONHECIDA',
   REPUBLICA = 'REPUBLICA',
   SEPARATISTA = 'SEPARATISTA',
   IMPERIO = 'IMPERIO',
@@ -64,6 +68,8 @@ export interface CharacterProps {
   classes: CharacterClass[];
   aliancas: CharacterAlliance[];
   planetaNatal: string;
+  externalData?: ExternalCharacterDetails;
+  cacadorId?: string | null;
 }
 
 export class Character {
@@ -93,6 +99,7 @@ export class Character {
       ...props,
       id: props.id.trim(),
       nome: props.nome.trim(),
+      cacadorId: props.cacadorId ?? null,
     };
   }
 
@@ -120,12 +127,44 @@ export class Character {
     return this.props.planetaNatal;
   }
 
+  get externalData() {
+    return this.props.externalData;
+  }
+
+  toJSON() {
+    return {
+      id: this.id,
+      nome: this.nome,
+      raca: this.raca,
+      classes: this.classes,
+      aliancas: this.aliancas,
+      planetaNatal: this.planetaNatal,
+      externalData: this.externalData,
+    };
+  }
+
+  get cacadorId() {
+    return this.props.cacadorId ?? null;
+  }
+
   update(props: Partial<Omit<CharacterProps, 'id'>>) {
     if (props.nome !== undefined) this.props.nome = props.nome.trim();
     if (props.raca !== undefined) this.props.raca = props.raca;
     if (props.classes !== undefined) this.props.classes = props.classes;
     if (props.aliancas !== undefined) this.props.aliancas = props.aliancas;
     if (props.planetaNatal !== undefined) this.props.planetaNatal = props.planetaNatal;
+    if (props.cacadorId !== undefined) this.props.cacadorId = props.cacadorId;
+  }
+
+  assignHunter(cacadorId: string): void {
+    if (!cacadorId || cacadorId.trim() === '') {
+      throw new AppError('O ID do caçador de recompensa é obrigatório.');
+    }
+    this.props.cacadorId = cacadorId.trim();
+  }
+
+  releaseTarget(): void {
+    this.props.cacadorId = null;
   }
 
   evolveClass(fromClass: CharacterClass, toClass: CharacterClass): void {

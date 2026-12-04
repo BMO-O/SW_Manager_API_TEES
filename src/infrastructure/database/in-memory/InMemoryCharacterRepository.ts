@@ -1,4 +1,9 @@
-import { Character, CharacterClass, CharacterRace, CharacterAlliance } from '../../../domain/entities/Character';
+import {
+  Character,
+  CharacterClass,
+  CharacterRace,
+  CharacterAlliance,
+} from '../../../domain/entities/Character';
 import { ICharacterRepository } from '../../../domain/repositories/ICharacterRepository';
 
 export class InMemoryCharacterRepository implements ICharacterRepository {

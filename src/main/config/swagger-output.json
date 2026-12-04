@@ -1,160 +1,27 @@
 {
   "openapi": "3.0.0",
   "info": {
+    "title": "SW Manager API",
     "version": "1.0.0",
-    "title": "STAR WARS CHARACTERS API",
-    "description": "API PARA GERENCIAMENTO DE PERSONAGENS DO UNIVERSO STAR WARS, DESENVOLVIDA COMO PROJETO PARA TEES (UFF-2026/2)"
+    "description": "Projeto final UFF — catálogo Star Wars, capturas, autenticação e infraestrutura."
   },
   "servers": [
     {
-      "url": "http://localhost:3333/api/v1/characters",
-      "description": "SERVIDOR LOCAL"
-    }
-  ],
-  "tags": [
-    {
-      "name": "Characters",
-      "description": "ENDPOINTS DE GERENCIAMENTO DE PERSONAGENS DO UNIVERSO STAR WARS"
+      "url": "/"
     }
   ],
   "paths": {
-    "/stats": {
+    "/api/v1/characters": {
       "get": {
         "tags": [
-          "Characters"
+          "Catálogo"
         ],
-        "summary": "CONSULTA ESTATÍSTICAS DO CATÁLOGO",
-        "description": "RETORNA A QUANTIDADE TOTAL DE PERSONAGENS E A DISTRIBUIÇÃO POR RAÇA, CLASSE E ALIANÇA.",
-        "responses": {
-          "200": {
-            "description": "ESTATÍSTICAS RETORNADAS COM SUCESSO.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CharacterStats"
-                }
-              },
-              "application/xml": {
-                "schema": {
-                  "$ref": "#/components/schemas/CharacterStats"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "ERRO INTERNO DO SERVIDOR.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              },
-              "application/xml": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/swapi/search": {
-      "get": {
-        "tags": [
-          "Characters"
-        ],
-        "summary": "CONSULTA UM PERSONAGEM NA SWAPI OFICIAL",
-        "description": "CONSOME O GATEWAY EXTERNO (BOUNDARY LAYER) PARA BUSCAR DADOS OFICIAIS DE UM PERSONAGEM DIRETAMENTE NA SWAPI (STAR WARS API). NÃO CONSULTA O BANCO DE DADOS LOCAL.",
+        "summary": "Listar personagens",
         "parameters": [
           {
             "name": "nome",
             "in": "query",
-            "description": "NOME (OU PARTE DO NOME) DO PERSONAGEM A SER BUSCADO NA SWAPI.",
-            "required": true,
-            "example": "LUKE",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "PERSONAGEM ENCONTRADO NA SWAPI.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalCharacterDetails"
-                }
-              },
-              "application/xml": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExternalCharacterDetails"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "PARÂMETRO NOME INVÁLIDO OU AUSENTE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              },
-              "application/xml": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "NENHUM PERSONAGEM ENCONTRADO NA SWAPI COM O NOME INFORMADO.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              },
-              "application/xml": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "SERVIÇO EXTERNO DA SWAPI INDISPONÍVEL OU TIMEOUT.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              },
-              "application/xml": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/": {
-      "get": {
-        "tags": [
-          "Characters"
-        ],
-        "summary": "LISTA OS PERSONAGENS",
-        "description": "RETORNA OS PERSONAGENS CADASTRADOS, DE FORMA PAGINADA. PODE RECEBER NOME, CLASSE, RAÇA E ALIANÇA COMO FILTROS, ALÉM DE PAGE E LIMIT.",
-        "parameters": [
-          {
-            "name": "nome",
-            "in": "query",
-            "description": "FILTRA PELO NOME (BUSCA PARCIAL).",
-            "example": "LUKE",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -162,91 +29,129 @@
           {
             "name": "raca",
             "in": "query",
-            "description": "FILTRA PELA RAÇA.",
-            "example": "HUMANO",
+            "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "HUMANO",
+                "TWILEK",
+                "TOGRUTA",
+                "WOOKIEE",
+                "ZABRAK",
+                "RODIANO",
+                "MON_CALAMARI",
+                "DATHOMIRIANO",
+                "DROIDE",
+                "DESCONHECIDA"
+              ]
             }
           },
           {
             "name": "classe",
             "in": "query",
-            "description": "FILTRA PELA CLASSE.",
-            "example": "JEDI",
+            "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "JEDI",
+                "MESTRE_JEDI",
+                "SITH",
+                "LORDE_SITH",
+                "USUARIO_DA_FORCA",
+                "SOLDADO",
+                "OFICIAL",
+                "COMANDANTE",
+                "SENADOR",
+                "DIPLOMATA",
+                "CHANCELER",
+                "REI",
+                "CAVALEIRO_DE_REN",
+                "CONTRABANDISTA",
+                "PILOTO",
+                "CIVIL",
+                "DESCONHECIDO"
+              ]
             }
           },
           {
             "name": "alianca",
             "in": "query",
-            "description": "FILTRA PELA ALIANÇA.",
-            "example": "REBELDE",
+            "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "REPUBLICA",
+                "SEPARATISTA",
+                "IMPERIO",
+                "REBELDE",
+                "ORDEM_JEDI",
+                "ORDEM_SITH",
+                "PRIMEIRA_ORDEM",
+                "RESISTENCIA",
+                "CAVALEIROS_DE_REN",
+                "DESCONHECIDA"
+              ]
             }
           },
           {
             "name": "page",
             "in": "query",
-            "description": "NÚMERO DA PÁGINA (PADRÃO: 1).",
-            "example": 1,
+            "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
             }
           },
           {
             "name": "limit",
             "in": "query",
-            "description": "ITENS POR PÁGINA (PADRÃO: 10, MÁXIMO: 50).",
-            "example": 10,
+            "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "LISTA PAGINADA DE PERSONAGENS.",
+            "description": "Sucesso",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedCharacters"
-                }
-              },
-              "application/xml": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedCharacters"
+                  "$ref": "#/components/schemas/Catalog"
                 }
               }
             }
           },
           "400": {
-            "description": "PARÂMETROS DE BUSCA INVÁLIDOS.",
+            "description": "Dados inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                  "$ref": "#/components/schemas/Error"
                 }
-              },
-              "application/xml": {
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
           },
           "500": {
-            "description": "ERRO INTERNO DO SERVIDOR.",
+            "description": "Erro interno",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              },
-              "application/xml": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -255,64 +160,416 @@
       },
       "post": {
         "tags": [
-          "Characters"
+          "Catálogo"
         ],
-        "summary": "CADASTRA UM PERSONAGEM",
-        "description": "",
-        "responses": {
-          "201": {
-            "description": "PERSONAGEM CADASTRADO COM SUCESSO."
-          },
-          "400": {
-            "description": "DADOS INVÁLIDOS.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              },
-              "application/xml": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "PERSONAGEM COM ESTE ID JÁ EXISTE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              },
-              "application/xml": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
+        "summary": "Cadastrar personagem (ADMIN)",
+        "security": [
+          {
+            "bearerAuth": []
           }
-        },
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateCharacterDTO"
+                "$ref": "#/components/schemas/CreateCharacter"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Character"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado ou sessão inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acesso negado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito ou limite de capturas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
               }
             }
           }
         }
       }
     },
-    "/{id}": {
+    "/api/v1/characters/stats": {
       "get": {
         "tags": [
-          "Characters"
+          "Catálogo"
         ],
-        "summary": "BUSCA UM PERSONAGEM POR ID",
-        "description": "",
+        "summary": "Consultar estatísticas",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stats"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/characters/swapi/search": {
+      "get": {
+        "tags": [
+          "SWAPI"
+        ],
+        "summary": "Pesquisar dados externos",
+        "parameters": [
+          {
+            "name": "nome",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "Luke"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalCharacter"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Serviço indisponível",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/swapi/search": {
+      "get": {
+        "tags": [
+          "SWAPI"
+        ],
+        "summary": "Pesquisar dados externos (autenticado)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "nome",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "Luke"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalCharacter"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado ou sessão inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Serviço indisponível",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/swapi/characters/{id}": {
+      "get": {
+        "tags": [
+          "SWAPI"
+        ],
+        "summary": "Consultar personagem por ID externo",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "1",
+              "pattern": "^[0-9]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalCharacter"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado ou sessão inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Serviço indisponível",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/characters/{id}": {
+      "get": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Buscar personagem por ID",
         "parameters": [
           {
             "name": "id",
@@ -320,37 +577,56 @@
             "required": true,
             "schema": {
               "type": "string"
-            },
-            "example": "1"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "PERSONAGEM ENCONTRADO.",
+            "description": "Sucesso",
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Character"
-                }
-              },
-              "application/xml": {
                 "schema": {
                   "$ref": "#/components/schemas/Character"
                 }
               }
             }
           },
-          "404": {
-            "description": "PERSONAGEM NÃO ENCONTRADO.",
+          "400": {
+            "description": "Dados inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Error"
                 }
-              },
-              "application/xml": {
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado",
+            "content": {
+              "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -359,10 +635,14 @@
       },
       "put": {
         "tags": [
-          "Characters"
+          "Catálogo"
         ],
-        "summary": "ATUALIZA UM PERSONAGEM",
-        "description": "",
+        "summary": "Atualizar personagem (ADMIN)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -370,36 +650,105 @@
             "required": true,
             "schema": {
               "type": "string"
-            },
-            "example": "1"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "PERSONAGEM ATUALIZADO COM SUCESSO."
-          },
-          "404": {
-            "description": "PERSONAGEM NÃO ENCONTRADO.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              },
-              "application/xml": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
             }
           }
-        },
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateCharacterDTO"
+                "$ref": "#/components/schemas/UpdateCharacter"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Character"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado ou sessão inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acesso negado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito ou limite de capturas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
               }
             }
           }
@@ -407,10 +756,14 @@
       },
       "delete": {
         "tags": [
-          "Characters"
+          "Catálogo"
         ],
-        "summary": "EXCLUI UM PERSONAGEM",
-        "description": "",
+        "summary": "Excluir personagem sem captura ativa (ADMIN)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -418,25 +771,79 @@
             "required": true,
             "schema": {
               "type": "string"
-            },
-            "example": "1"
+            }
           }
         ],
         "responses": {
           "204": {
-            "description": "PERSONAGEM EXCLUÍDO COM SUCESSO."
+            "description": "Sem conteúdo"
           },
-          "404": {
-            "description": "PERSONAGEM NÃO ENCONTRADO.",
+          "400": {
+            "description": "Dados inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Error"
                 }
-              },
-              "application/xml": {
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado ou sessão inválida",
+            "content": {
+              "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acesso negado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito ou limite de capturas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -444,13 +851,17 @@
         }
       }
     },
-    "/{id}/evolve": {
+    "/api/v1/characters/{id}/evolve": {
       "patch": {
         "tags": [
-          "Characters"
+          "Catálogo"
         ],
-        "summary": "EVOLUI A CLASSE DE UM PERSONAGEM",
-        "description": "",
+        "summary": "Evoluir classe (ADMIN)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -458,51 +869,1601 @@
             "required": true,
             "schema": {
               "type": "string"
-            },
-            "example": "1"
+            }
           }
         ],
-        "responses": {
-          "200": {
-            "description": "CLASSE EVOLUÍDA COM SUCESSO."
-          },
-          "400": {
-            "description": "TRANSIÇÃO DE CLASSE INVÁLIDA.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              },
-              "application/xml": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "PERSONAGEM NÃO ENCONTRADO.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              },
-              "application/xml": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/EvolveCharacterClassDTO"
+                "type": "object",
+                "properties": {
+                  "fromClass": {
+                    "type": "string",
+                    "enum": [
+                      "JEDI",
+                      "MESTRE_JEDI",
+                      "SITH",
+                      "LORDE_SITH",
+                      "USUARIO_DA_FORCA",
+                      "SOLDADO",
+                      "OFICIAL",
+                      "COMANDANTE",
+                      "SENADOR",
+                      "DIPLOMATA",
+                      "CHANCELER",
+                      "REI",
+                      "CAVALEIRO_DE_REN",
+                      "CONTRABANDISTA",
+                      "PILOTO",
+                      "CIVIL",
+                      "DESCONHECIDO"
+                    ],
+                    "example": "JEDI"
+                  },
+                  "toClass": {
+                    "type": "string",
+                    "enum": [
+                      "JEDI",
+                      "MESTRE_JEDI",
+                      "SITH",
+                      "LORDE_SITH",
+                      "USUARIO_DA_FORCA",
+                      "SOLDADO",
+                      "OFICIAL",
+                      "COMANDANTE",
+                      "SENADOR",
+                      "DIPLOMATA",
+                      "CHANCELER",
+                      "REI",
+                      "CAVALEIRO_DE_REN",
+                      "CONTRABANDISTA",
+                      "PILOTO",
+                      "CIVIL",
+                      "DESCONHECIDO"
+                    ],
+                    "example": "MESTRE_JEDI"
+                  }
+                },
+                "required": [
+                  "fromClass",
+                  "toClass"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Character"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado ou sessão inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acesso negado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito ou limite de capturas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Cadastrar caçador USER",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Register"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Hunter"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito ou limite de capturas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hunters/register": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Cadastrar caçador USER",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Register"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Hunter"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito ou limite de capturas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hunters": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Cadastrar caçador USER",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Register"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Hunter"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito ou limite de capturas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Entrar e receber JWT e cookie HttpOnly",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResult"
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "description": "refreshToken HttpOnly; enviado e renovado pelo navegador",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado ou sessão inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hunters/login": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Entrar e receber JWT e cookie HttpOnly",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResult"
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "description": "refreshToken HttpOnly; enviado e renovado pelo navegador",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado ou sessão inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Consultar perfil atual",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Hunter"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado ou sessão inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Consultar perfil atual",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Hunter"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado ou sessão inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh-token": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Renovar JWT e rotacionar cookie",
+        "description": "Faça login no mesmo navegador. O cookie HttpOnly é enviado automaticamente; não preencha o token manualmente.",
+        "security": [
+          {
+            "refreshCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefreshResult"
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "description": "refreshToken HttpOnly; enviado e renovado pelo navegador",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado ou sessão inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Revogar JWT atual e refresh token",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "description": "refreshToken HttpOnly; enviado e renovado pelo navegador",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado ou sessão inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hunters/{id}/role": {
+      "patch": {
+        "tags": [
+          "Caçadores"
+        ],
+        "summary": "Alterar papel (ADMIN)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "USER",
+                      "ADMIN"
+                    ],
+                    "example": "ADMIN"
+                  }
+                },
+                "required": [
+                  "role"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Hunter"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado ou sessão inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acesso negado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito ou limite de capturas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/personagens/capturar": {
+      "post": {
+        "tags": [
+          "Capturas"
+        ],
+        "summary": "Capturar personagem local ou importar por nome completo",
+        "description": "Máximo de seis capturas simultâneas e uma captura ativa por personagem. O caçador é identificado pelo JWT.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaptureInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Capture"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado ou sessão inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acesso negado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito ou limite de capturas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Serviço indisponível",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hunters/{id}/captures": {
+      "post": {
+        "tags": [
+          "Capturas"
+        ],
+        "summary": "Capturar personagem local ou importar por nome completo",
+        "description": "Máximo de seis capturas simultâneas e uma captura ativa por personagem. O caçador é identificado pelo JWT.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaptureInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Capture"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado ou sessão inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acesso negado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito ou limite de capturas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Serviço indisponível",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/personagens": {
+      "get": {
+        "tags": [
+          "Capturas"
+        ],
+        "summary": "Listar capturas ativas",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CaptureWithCharacter"
+                      }
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado ou sessão inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acesso negado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito ou limite de capturas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hunters/{id}/team": {
+      "get": {
+        "tags": [
+          "Capturas"
+        ],
+        "summary": "Listar capturas ativas",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CaptureWithCharacter"
+                      }
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado ou sessão inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acesso negado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito ou limite de capturas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/personagens/{capturaId}": {
+      "delete": {
+        "tags": [
+          "Capturas"
+        ],
+        "summary": "Entregar captura (dono ou ADMIN)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "capturaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sem conteúdo"
+          },
+          "400": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Não autenticado ou sessão inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acesso negado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito ou limite de capturas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "Infraestrutura"
+        ],
+        "summary": "Verificar conexão com PostgreSQL",
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "healthy"
+                    },
+                    "uptime": {
+                      "type": "number",
+                      "example": 42.5
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "database": {
+                      "type": "string",
+                      "example": "connected"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PostgreSQL indisponível",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "unhealthy"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "database": {
+                      "type": "string",
+                      "example": "disconnected"
+                    }
+                  }
+                }
               }
             }
           }
@@ -512,16 +2473,47 @@
   },
   "components": {
     "schemas": {
-      "CharacterRace": {
+      "Error": {
         "type": "object",
         "properties": {
-          "type": {
+          "status": {
             "type": "string",
-            "example": "string"
+            "example": "error"
           },
-          "enum": {
+          "message": {
+            "type": "string",
+            "example": "Dados de entrada inválidos."
+          },
+          "details": {
             "type": "array",
-            "example": [
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Character": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "luke"
+          },
+          "nome": {
+            "type": "string",
+            "example": "Luke Skywalker"
+          },
+          "raca": {
+            "type": "string",
+            "enum": [
               "HUMANO",
               "TWILEK",
               "TOGRUTA",
@@ -530,162 +2522,66 @@
               "RODIANO",
               "MON_CALAMARI",
               "DATHOMIRIANO",
-              "DROIDE"
+              "DROIDE",
+              "DESCONHECIDA"
             ],
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "xml": {
-          "name": "CharacterRace"
-        }
-      },
-      "CharacterClass": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "example": "string"
-          },
-          "enum": {
-            "type": "array",
-            "example": [
-              "JEDI",
-              "MESTRE_JEDI",
-              "SITH",
-              "LORDE_SITH",
-              "USUARIO_DA_FORCA",
-              "SOLDADO",
-              "OFICIAL",
-              "COMANDANTE",
-              "SENADOR",
-              "DIPLOMATA",
-              "CHANCELER",
-              "REI",
-              "CAVALEIRO_DE_REN",
-              "CONTRABANDISTA",
-              "PILOTO",
-              "CIVIL"
-            ],
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "xml": {
-          "name": "CharacterClass"
-        }
-      },
-      "CharacterAlliance": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "example": "string"
-          },
-          "enum": {
-            "type": "array",
-            "example": [
-              "REPUBLICA",
-              "SEPARATISTA",
-              "IMPERIO",
-              "REBELDE",
-              "ORDEM_JEDI",
-              "ORDEM_SITH",
-              "PRIMEIRA_ORDEM",
-              "RESISTENCIA",
-              "CAVALEIROS_DE_REN"
-            ],
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "xml": {
-          "name": "CharacterAlliance"
-        }
-      },
-      "Character": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "example": "1"
-          },
-          "nome": {
-            "type": "string",
-            "example": "LUKE SKYWALKER"
-          },
-          "raca": {
-            "type": "string",
             "example": "HUMANO"
           },
           "classes": {
             "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "JEDI",
+                "MESTRE_JEDI",
+                "SITH",
+                "LORDE_SITH",
+                "USUARIO_DA_FORCA",
+                "SOLDADO",
+                "OFICIAL",
+                "COMANDANTE",
+                "SENADOR",
+                "DIPLOMATA",
+                "CHANCELER",
+                "REI",
+                "CAVALEIRO_DE_REN",
+                "CONTRABANDISTA",
+                "PILOTO",
+                "CIVIL",
+                "DESCONHECIDO"
+              ]
+            },
             "example": [
               "JEDI"
-            ],
-            "items": {
-              "type": "string"
-            }
+            ]
           },
           "aliancas": {
             "type": "array",
-            "example": [
-              "REBELDE",
-              "ORDEM_JEDI"
-            ],
             "items": {
-              "type": "string"
-            }
+              "type": "string",
+              "enum": [
+                "REPUBLICA",
+                "SEPARATISTA",
+                "IMPERIO",
+                "REBELDE",
+                "ORDEM_JEDI",
+                "ORDEM_SITH",
+                "PRIMEIRA_ORDEM",
+                "RESISTENCIA",
+                "CAVALEIROS_DE_REN",
+                "DESCONHECIDA"
+              ]
+            },
+            "example": [
+              "REBELDE"
+            ]
           },
           "planetaNatal": {
             "type": "string",
-            "example": "TATOOINE"
-          }
-        },
-        "xml": {
-          "name": "Character"
-        }
-      },
-      "CreateCharacterDTO": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "example": "1"
+            "example": "Tatooine"
           },
-          "nome": {
-            "type": "string",
-            "example": "LUKE SKYWALKER"
-          },
-          "raca": {
-            "type": "string",
-            "example": "HUMANO"
-          },
-          "classes": {
-            "type": "array",
-            "example": [
-              "JEDI"
-            ],
-            "items": {
-              "type": "string"
-            }
-          },
-          "aliancas": {
-            "type": "array",
-            "example": [
-              "REBELDE",
-              "ORDEM_JEDI"
-            ],
-            "items": {
-              "type": "string"
-            }
-          },
-          "planetaNatal": {
-            "type": "string",
-            "example": "TATOOINE"
+          "externalData": {
+            "$ref": "#/components/schemas/ExternalCharacter"
           }
         },
         "required": [
@@ -695,293 +2591,505 @@
           "classes",
           "aliancas",
           "planetaNatal"
-        ],
-        "xml": {
-          "name": "CreateCharacterDTO"
-        }
+        ]
       },
-      "UpdateCharacterDTO": {
+      "CreateCharacter": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "example": "luke"
+          },
           "nome": {
             "type": "string",
-            "example": "LUKE SKYWALKER (MESTRE JEDI)"
+            "example": "Luke Skywalker"
           },
           "raca": {
             "type": "string",
+            "enum": [
+              "HUMANO",
+              "TWILEK",
+              "TOGRUTA",
+              "WOOKIEE",
+              "ZABRAK",
+              "RODIANO",
+              "MON_CALAMARI",
+              "DATHOMIRIANO",
+              "DROIDE",
+              "DESCONHECIDA"
+            ],
             "example": "HUMANO"
           },
           "classes": {
             "type": "array",
-            "example": [
-              "JEDI",
-              "MESTRE_JEDI"
-            ],
             "items": {
-              "type": "string"
-            }
+              "type": "string",
+              "enum": [
+                "JEDI",
+                "MESTRE_JEDI",
+                "SITH",
+                "LORDE_SITH",
+                "USUARIO_DA_FORCA",
+                "SOLDADO",
+                "OFICIAL",
+                "COMANDANTE",
+                "SENADOR",
+                "DIPLOMATA",
+                "CHANCELER",
+                "REI",
+                "CAVALEIRO_DE_REN",
+                "CONTRABANDISTA",
+                "PILOTO",
+                "CIVIL",
+                "DESCONHECIDO"
+              ]
+            },
+            "example": [
+              "JEDI"
+            ]
           },
           "aliancas": {
             "type": "array",
-            "example": [
-              "REBELDE",
-              "ORDEM_JEDI"
-            ],
             "items": {
-              "type": "string"
-            }
+              "type": "string",
+              "enum": [
+                "REPUBLICA",
+                "SEPARATISTA",
+                "IMPERIO",
+                "REBELDE",
+                "ORDEM_JEDI",
+                "ORDEM_SITH",
+                "PRIMEIRA_ORDEM",
+                "RESISTENCIA",
+                "CAVALEIROS_DE_REN",
+                "DESCONHECIDA"
+              ]
+            },
+            "example": [
+              "REBELDE"
+            ]
           },
           "planetaNatal": {
             "type": "string",
-            "example": "DAGOBAH"
+            "example": "Tatooine"
           }
         },
-        "xml": {
-          "name": "UpdateCharacterDTO"
-        }
+        "required": [
+          "id",
+          "nome",
+          "raca",
+          "classes",
+          "aliancas",
+          "planetaNatal"
+        ]
       },
-      "EvolveCharacterClassDTO": {
+      "UpdateCharacter": {
         "type": "object",
         "properties": {
-          "fromClass": {
+          "nome": {
             "type": "string",
-            "example": "USUARIO_DA_FORCA"
+            "example": "Luke Skywalker"
           },
-          "toClass": {
+          "raca": {
             "type": "string",
-            "example": "JEDI"
-          }
-        },
-        "xml": {
-          "name": "EvolveCharacterClassDTO"
-        }
-      },
-      "PaginatedCharacters": {
-        "type": "object",
-        "properties": {
-          "data": {
+            "enum": [
+              "HUMANO",
+              "TWILEK",
+              "TOGRUTA",
+              "WOOKIEE",
+              "ZABRAK",
+              "RODIANO",
+              "MON_CALAMARI",
+              "DATHOMIRIANO",
+              "DROIDE",
+              "DESCONHECIDA"
+            ],
+            "example": "HUMANO"
+          },
+          "classes": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "example": "1"
-                },
-                "nome": {
-                  "type": "string",
-                  "example": "LUKE SKYWALKER"
-                },
-                "raca": {
-                  "type": "string",
-                  "example": "HUMANO"
-                },
-                "classes": {
-                  "type": "array",
-                  "example": [
-                    "JEDI"
-                  ],
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                "aliancas": {
-                  "type": "array",
-                  "example": [
-                    "REBELDE",
-                    "ORDEM_JEDI"
-                  ],
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                "planetaNatal": {
-                  "type": "string",
-                  "example": "TATOOINE"
-                }
-              }
-            }
+              "type": "string",
+              "enum": [
+                "JEDI",
+                "MESTRE_JEDI",
+                "SITH",
+                "LORDE_SITH",
+                "USUARIO_DA_FORCA",
+                "SOLDADO",
+                "OFICIAL",
+                "COMANDANTE",
+                "SENADOR",
+                "DIPLOMATA",
+                "CHANCELER",
+                "REI",
+                "CAVALEIRO_DE_REN",
+                "CONTRABANDISTA",
+                "PILOTO",
+                "CIVIL",
+                "DESCONHECIDO"
+              ]
+            },
+            "example": [
+              "JEDI"
+            ]
           },
-          "meta": {
-            "type": "object",
-            "properties": {
-              "page": {
-                "type": "number",
-                "example": 1
-              },
-              "limit": {
-                "type": "number",
-                "example": 10
-              },
-              "total": {
-                "type": "number",
-                "example": 1
-              }
-            }
+          "aliancas": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "REPUBLICA",
+                "SEPARATISTA",
+                "IMPERIO",
+                "REBELDE",
+                "ORDEM_JEDI",
+                "ORDEM_SITH",
+                "PRIMEIRA_ORDEM",
+                "RESISTENCIA",
+                "CAVALEIROS_DE_REN",
+                "DESCONHECIDA"
+              ]
+            },
+            "example": [
+              "REBELDE"
+            ]
+          },
+          "planetaNatal": {
+            "type": "string",
+            "example": "Tatooine"
           }
-        },
-        "xml": {
-          "name": "PaginatedCharacters"
         }
       },
-      "ExternalCharacterDetails": {
+      "ExternalCharacter": {
         "type": "object",
         "properties": {
           "name": {
             "type": "string",
             "example": "Luke Skywalker"
           },
+          "externalId": {
+            "type": "string",
+            "example": "1"
+          },
+          "homeworld": {
+            "type": "string",
+            "example": "Tatooine"
+          },
+          "species": {
+            "type": "string",
+            "example": "Human"
+          },
           "heightCm": {
             "type": "number",
+            "nullable": true,
             "example": 172
           },
           "massKg": {
             "type": "number",
+            "nullable": true,
             "example": 77
           },
           "hairColor": {
             "type": "string",
-            "example": "blond"
+            "example": "blond",
+            "nullable": true
           },
           "eyeColor": {
             "type": "string",
-            "example": "blue"
+            "example": "blue",
+            "nullable": true
           },
           "birthYear": {
             "type": "string",
-            "example": "19BBY"
+            "example": "19BBY",
+            "nullable": true
           },
           "gender": {
             "type": "string",
-            "example": "male"
+            "example": "male",
+            "nullable": true
           },
           "filmsCount": {
-            "type": "number",
+            "type": "integer",
             "example": 4
           }
-        },
-        "xml": {
-          "name": "ExternalCharacterDetails"
         }
       },
-      "ErrorResponse": {
+      "Hunter": {
         "type": "object",
         "properties": {
-          "status": {
+          "id": {
             "type": "string",
-            "example": "error"
+            "example": "hunter-1"
           },
-          "message": {
+          "nome": {
             "type": "string",
-            "example": "PERSONAGEM NÃO ENCONTRADO."
+            "example": "Han Solo"
+          },
+          "idade": {
+            "type": "integer",
+            "example": 35
+          },
+          "email": {
+            "type": "string",
+            "example": "hunter@example.com",
+            "format": "email"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "ADMIN"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Register": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "hunter-1"
+          },
+          "nome": {
+            "type": "string",
+            "example": "Han Solo"
+          },
+          "idade": {
+            "type": "integer",
+            "example": 35
+          },
+          "email": {
+            "type": "string",
+            "example": "hunter@example.com",
+            "format": "email"
+          },
+          "senha": {
+            "type": "string",
+            "example": "senhaForte123",
+            "minLength": 6,
+            "format": "password",
+            "writeOnly": true
           }
         },
-        "xml": {
-          "name": "ErrorResponse"
-        }
+        "required": [
+          "nome",
+          "idade",
+          "email",
+          "senha"
+        ]
       },
-      "ValidationErrorResponse": {
+      "Login": {
         "type": "object",
         "properties": {
-          "status": {
+          "email": {
             "type": "string",
-            "example": "error"
+            "example": "hunter@example.com",
+            "format": "email"
+          },
+          "senha": {
+            "type": "string",
+            "example": "senhaForte123",
+            "format": "password",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "email",
+          "senha"
+        ]
+      },
+      "LoginResult": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "hunter": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "nome": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "USER",
+                      "ADMIN"
+                    ]
+                  }
+                }
+              },
+              "token": {
+                "type": "string",
+                "example": "JWT"
+              }
+            }
           },
           "message": {
-            "type": "string",
-            "example": "DADOS DE ENTRADA INVÁLIDOS."
+            "type": "string"
+          }
+        }
+      },
+      "RefreshResult": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "token": {
+                "type": "string",
+                "example": "JWT"
+              }
+            }
           },
-          "details": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "field": {
-                  "type": "string",
-                  "example": "nome"
-                },
-                "message": {
-                  "type": "string",
-                  "example": "O NOME DEVE TER NO MÍNIMO 2 CARACTERES"
-                }
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "CaptureInput": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "characterId": {
+                "type": "string",
+                "example": "luke"
+              }
+            },
+            "required": [
+              "characterId"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "nome": {
+                "type": "string",
+                "example": "Luke Skywalker"
+              }
+            },
+            "required": [
+              "nome"
+            ]
+          }
+        ]
+      },
+      "Capture": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "hunterId": {
+            "type": "string"
+          },
+          "characterId": {
+            "type": "string"
+          },
+          "capturedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CaptureWithCharacter": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Capture"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "character": {
+                "$ref": "#/components/schemas/Character"
               }
             }
           }
-        },
-        "xml": {
-          "name": "ValidationErrorResponse"
+        ]
+      },
+      "Catalog": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Character"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer",
+                "example": 1
+              },
+              "limit": {
+                "type": "integer",
+                "example": 10
+              },
+              "total": {
+                "type": "integer",
+                "example": 1
+              }
+            }
+          }
         }
       },
-      "CharacterStats": {
+      "Stats": {
         "type": "object",
         "properties": {
           "totalCharacters": {
-            "type": "number",
-            "example": 3
+            "type": "integer",
+            "example": 1
           },
           "racesCount": {
             "type": "object",
-            "properties": {
-              "HUMANO": {
-                "type": "number",
-                "example": 2
-              },
-              "TOGRUTA": {
-                "type": "number",
-                "example": 1
-              }
+            "additionalProperties": {
+              "type": "integer"
             }
           },
           "classesCount": {
             "type": "object",
-            "properties": {
-              "JEDI": {
-                "type": "number",
-                "example": 2
-              },
-              "SITH": {
-                "type": "number",
-                "example": 1
-              },
-              "PILOTO": {
-                "type": "number",
-                "example": 1
-              },
-              "USUARIO_DA_FORCA": {
-                "type": "number",
-                "example": 2
-              }
+            "additionalProperties": {
+              "type": "integer"
             }
           },
           "alliancesCount": {
             "type": "object",
-            "properties": {
-              "REBELDE": {
-                "type": "number",
-                "example": 2
-              },
-              "IMPERIO": {
-                "type": "number",
-                "example": 1
-              },
-              "ORDEM_JEDI": {
-                "type": "number",
-                "example": 1
-              },
-              "ORDEM_SITH": {
-                "type": "number",
-                "example": 1
-              },
-              "REPUBLICA": {
-                "type": "number",
-                "example": 1
-              }
+            "additionalProperties": {
+              "type": "integer"
             }
           }
-        },
-        "xml": {
-          "name": "CharacterStats"
         }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "refreshCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "refreshToken"
       }
     }
   }
