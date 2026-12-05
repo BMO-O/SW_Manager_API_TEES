@@ -18,40 +18,76 @@ O domínio original de Pokémon foi adaptado para Star Wars. Os treinadores fora
 
 ## 🏛️ Arquitetura do Projeto
 
-O projeto segue os princípios da **Clean Architecture (Arquitetura Limpa)**, garantindo independência de frameworks, testabilidade e separação clara de responsabilidades, com a seguinte organização de camadas:
+O projeto segue os princípios da **Clean Architecture (Arquitetura Limpa)**, separando as regras de negócio das implementações de banco de dados, do framework HTTP e dos serviços externos. A estrutura abaixo contempla as quatro entregas do projeto:
 
 ```text
-src/
-├── application/                  # Casos de uso e DTOs
-│   ├── dtos/
-│   └── use-cases/
-│
-├── domain/                       # Entidades, erros e contratos
-│   ├── entities/
-│   ├── errors/
-│   ├── gateways/
-│   ├── providers/
-│   └── repositories/
-│
-├── infrastructure/               # Banco de dados, gateways e HTTP
-│   ├── database/
-│   │   ├── in-memory/
-│   │   └── prisma/
-│   ├── gateways/
-│   ├── http/
-│   │   ├── controllers/
-│   │   ├── middlewares/
+SW_Manager_API_TEES/
+├── .github/
+│   └── workflows/
+│       └── ci.yml                   # Pipeline de CI
+├── docs/
+│   └── Exercicios/                  # Evidências dos exercícios
+├── prisma/
+│   ├── migrations/                  # Histórico de alterações no banco
+│   └── schema.prisma               # Modelos de persistência
+├── scripts/                        # Swagger, cobertura e apoio aos testes
+├── src/
+│   ├── @types/
+│   │   └── express/                # Extensões de tipos do Express
+│   ├── application/                # Casos de uso e DTOs
+│   │   ├── dtos/
+│   │   └── use-cases/
+│   ├── domain/                     # Entidades, erros e contratos
+│   │   ├── entities/
+│   │   ├── errors/
+│   │   ├── gateways/
 │   │   ├── providers/
-│   │   ├── routes/
-│   │   └── schemas/
-│   └── observability/
-│
-└── main/                         # Configuração e composição
-    ├── config/
-    ├── factories/
-    ├── app.ts
-    └── server.ts
+│   │   └── repositories/
+│   ├── infrastructure/             # Implementações e integrações
+│   │   ├── database/
+│   │   │   ├── in-memory/          # Repositório em memória
+│   │   │   ├── postgres/           # Implementação SQL direta
+│   │   │   └── prisma/             # Persistência utilizada pela API
+│   │   │       └── repositories/
+│   │   ├── gateways/               # SWAPI e gateway em memória
+│   │   ├── http/
+│   │   │   ├── controllers/
+│   │   │   ├── middlewares/        # Autenticação, RBAC e segurança
+│   │   │   ├── providers/          # Hash de senhas
+│   │   │   ├── routes/
+│   │   │   └── schemas/            # Validação com Zod
+│   │   └── observability/          # Logs estruturados com Pino
+│   └── main/                       # Configuração e composição
+│       ├── config/                 # Ambiente e Swagger
+│       ├── factories/              # Injeção de dependências
+│       ├── app.ts                  # Configuração do Express
+│       ├── promote-admin.ts        # Promoção administrativa
+│       └── server.ts               # Inicialização e Graceful Shutdown
+├── tests/
+│   ├── helpers/
+│   ├── integration/                # Testes HTTP e PostgreSQL
+│   ├── mocks/                      # Implementações para testes
+│   ├── unit/                       # Testes dos casos de uso e gateways
+│   └── setup-env.ts
+├── Dockerfile                      # Build multi-stage
+├── docker-compose.yml              # Ambiente de desenvolvimento
+├── docker-compose.prod.yml         # Configuração de produção
+├── docker-compose.test.yml         # Banco isolado para testes
+├── prisma.config.ts
+├── render.yaml                     # Infraestrutura e deploy no Render
+└── README.md
 ```
+
+### Responsabilidade das camadas
+
+- **Domain:** contém as entidades `Character`, `BountyHunter` e `Capture`, os erros de domínio e os contratos de repositórios, gateways e provedores.
+- **Application:** implementa os casos de uso do catálogo, autenticação, renovação de tokens, controle de permissões e gerenciamento de capturas, dependendo dos contratos definidos no domínio.
+- **Infrastructure:** implementa os contratos de persistência e integração externa, além dos controllers, rotas, validação de entradas, middlewares de segurança e observabilidade.
+- **Main:** realiza a composição das dependências através das factories, configura o Express e o Swagger e controla a inicialização e o encerramento da aplicação.
+
+As requisições HTTP são recebidas pelas rotas, passam pelos middlewares aplicáveis e chegam aos controllers, que acionam os casos de uso. As implementações de persistência e integração externa são fornecidas por injeção de dependências. Na versão final, a persistência utiliza o Prisma com PostgreSQL, enquanto a integração com a SWAPI pode ser substituída pelo gateway em memória para execução offline.
+
+Os testes, o Docker, o GitHub Actions e o Blueprint do Render complementam a estrutura de desenvolvimento e publicação, sem constituir novas camadas da Clean Architecture.
 
 ---
 
